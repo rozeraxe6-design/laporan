@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubSpace Pro | Membership Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-VYzC8Su7S1/9d9CB2KxP7q1pM194pxop3sIvqf29VupwKEj1tzpfTqKAcBwhb4gWgDBKXW2qU0n27nCLLg4F4g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon">SP</div>
+                <div>
+                    <h1>SubSpace Pro</h1>
+                    <p>Membership Management Serverless</p>
+                </div>
+            </div>
+            <div class="status-chip">
+                <span class="status-dot"></span>
+                LocalStorage Aktif
+            </div>
+        </div>
+    </header>
+    <main class="main-content">
+        <section class="stats-grid">
+            <article class="stat-card">
+                <p class="stat-title">Total Member</p>
+                <h2 id="countTotal">0</h2>
+            </article>
+            <article class="stat-card">
+                <p class="stat-title">Active</p>
+                <h2 id="countActive">0</h2>
+            </article>
+            <article class="stat-card">
+                <p class="stat-title">Expired</p>
+                <h2 id="countExpired">0</h2>
+            </article>
+        </section>
+        <div class="workspace-grid">
+            <aside class="panel panel-form">
+                <div class="panel-header">
+                    <p class="panel-label">Form Pendaftaran</p>
+                    <h2>Tambah / Edit Member</h2>
+                </div>
+                <form id="memberForm" class="form-grid">
+                    <label class="field-group">
+                        <span>Nama Lengkap</span>
+                        <input type="text" id="inputName" placeholder="Contoh: Rina Kusuma" required>
+                    </label>
+                    <label class="field-group">
+                        <span>No. WhatsApp</span>
+                        <input type="tel" id="inputWhatsapp" placeholder="6281234567890" required>
+                    </label>
+                    <label class="field-group">
+                        <span>Nama Paket</span>
+                        <input type="text" id="inputPackage" placeholder="Contoh: Premium Enterprise" required>
+                    </label>
+                    <label class="field-group">
+                        <span>Tanggal Expired</span>
+                        <input type="date" id="inputExpiredDate" required>
+                    </label>
+                    <label class="field-group">
+                        <span>Status</span>
+                        <select id="inputStatus">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Expired">Expired</option>
+                        </select>
+                    </label>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="btnCancelEdit">Batal</button>
+                        <button type="submit" class="btn btn-primary" id="btnSubmitForm">Simpan Member</button>
+                    </div>
+                </form>
+            </aside>
+            <section class="panel panel-data">
+                <div class="panel-header">
+                    <p class="panel-label">Dashboard Member</p>
+                    <h2>Data Keanggotaan</h2>
+                </div>
+                <div class="toolbar-row">
+                    <input type="text" id="searchInput" placeholder="Cari nama atau paket...">
+                    <select id="statusFilter">
+                        <option value="Semua">Semua Status</option>
+                        <option value="Aktif">Aktif</option>
+                        <option value="Expired">Expired</option>
+                    </select>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Paket</th>
+                                <th>QR Code</th>
+                                <th>Expired</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="memberTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="panel-header panel-header-compact">
+                    <p class="panel-label">Terminal Absensi</p>
+                    <h3>Scan ID / QR Code</h3>
+                </div>
+                <div class="attendance-panel">
+                    <input type="text" id="scanInput" placeholder="Masukkan ID member atau hasil scan QR...">
+                    <button class="btn btn-primary" id="scanButton">Scan Absensi</button>
+                </div>
+                <div id="scanFeedback" class="scan-feedback"></div>
+                <div class="panel-header panel-header-compact">
+                    <p class="panel-label">Log Absensi</p>
+                    <h3>Riwayat Absensi Hari Ini</h3>
+                </div>
+                <div class="table-wrapper table-wrapper-log">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Waktu</th>
+                                <th>Member</th>
+                                <th>ID</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceLogBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+    <div class="qr-modal-overlay hidden" id="qrModalOverlay">
+        <div class="qr-modal">
+            <div class="qr-modal-head">
+                <div>
+                    <p>Kartu Member Digital</p>
+                    <h3 id="modalMemberName">-</h3>
+                    <span id="modalMemberId">ID: -</span>
+                </div>
+                <button class="icon-button" id="btnCloseQrModal">×</button>
+            </div>
+            <div class="qr-modal-body">
+                <div id="qrModalCode" class="qr-large"></div>
+                <div class="qr-detail">
+                    <p><strong>Paket:</strong> <span id="modalMemberPackage">-</span></p>
+                    <p><strong>Status:</strong> <span id="modalMemberStatus">-</span></p>
+                    <p><strong>Expired:</strong> <span id="modalMemberExpired">-</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
